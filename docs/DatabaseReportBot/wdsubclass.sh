@@ -1,1 +1,1 @@
-./bunzip2 -c /public/dumps/public/wikidatawiki/20231101/wikidatawiki*-pages-articles.xml.bz2 | xml2-0.5/xml2 | grep '^/mediawiki/page/revision/text=' | grep '"P279"\|"P31"\|"P360"' | php wdsubclass.php "$@"
+find /public/dumps/public/other/mediawiki_content_current/wikidatawiki/2026-11-01/xml/bzip2 -type f -name '*.xml.bz2' -exec sh -c './bunzip2 -c "$1"' sh '{}' ';' | grep '&quot;P279&quot;\|&quot;P31&quot;\|&quot;P360&quot;' | php wdsubclass.php "$@"

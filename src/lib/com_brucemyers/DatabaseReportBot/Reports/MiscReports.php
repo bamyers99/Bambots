@@ -1170,8 +1170,6 @@ END;
 	 */
 	public function WikidataPropertyCounts($language)
 	{
-	    static $NOVALUE = 'Q19798647';
-	    
 	    $type_colors = [
 	        'WikibaseItem' => ['color' => '', 'abbrev' => 'WI'],
 	        'CommonsMedia' => ['color' => '#faebd7', 'abbrev' => 'CM'], // antiquewhite
@@ -1205,15 +1203,15 @@ END;
 	    $constraints = [
 	        'Q54828448' => ['abbrev' => 'M', 'page' => 'Template:Number_of_main_statements_by_property', 'rdf' => 'http://www.wikidata.org/prop/', 'counts' => []],
 	        'Q54828449' => ['abbrev' => 'Q', 'page' => 'Template:Number_of_qualifiers_by_property', 'rdf' => 'http://www.wikidata.org/prop/qualifier/', 'counts' => []],
-	        'Q54828450' => ['abbrev' => 'R', 'page' => 'Template:Number_of_references_by_property', 'rdf' => 'http://www.wikidata.org/prop/reference/', 'counts' => []],
-	        $NOVALUE => ['abbrev' => 'N', 'page' => null, 'rdf' => 'http://www.wikidata.org/prop/novalue/', 'counts' => []]
+	        'Q54828450' => ['abbrev' => 'R', 'page' => 'Template:Number_of_references_by_property', 'rdf' => 'http://www.wikidata.org/prop/reference/', 'counts' => []]
 	    ];
 	    
 	    $wdwiki = new WikidataWiki();
 	    
 	    // Get the property list
 	    
-	    $query = "SELECT%20(STRAFTER(STR(%3Fprop)%2C%20'P')%20AS%20%3Fid)%20%3FpropLabel%20%3FpropDescription%20(STRAFTER(STR(%3FpropertyType)%2C%20'%23')%20AS%20%3Ftype)%0AWHERE%0A{%0A%20%20%3Fprop%20wikibase%3ApropertyType%20%3FpropertyType%20.%0A%20%20SERVICE%20wikibase%3Alabel%20{%0A%20%20%20%20bd%3AserviceParam%20wikibase%3Alanguage%20\"$language%2Cmul%2Cen\"%0A%20%20}%0A}%0A";
+	    $query = "SELECT (STRAFTER(STR(?prop), 'P') AS ?id) ?propLabel ?propDescription (STRAFTER(STR(?propertyType), '#') AS ?type) WHERE {   ?prop wikibase:propertyType ?propertyType .   SERVICE wikibase:label {     bd:serviceParam wikibase:language \"en,mul,en\"   } }";
+	    $query = urlencode($query);
 	    
 	    $sparql = new WikidataSPARQL();
 	    
@@ -1235,7 +1233,8 @@ END;
 	    
 	    // Get the scope constraints
 	    
-	    $query = "SELECT%20(STRAFTER(STR(%3Fprop)%2C%20'P')%20AS%20%3Fid)%20(CONCAT('Q'%2C%20STRAFTER(STR(%3Fconstraint)%2C%20'Q'))%20AS%20%3Fconstraints)%0AWHERE%0A{%0A%20%20%3Fprop%20wikibase%3ApropertyType%20%3FpropertyType%20.%0A%20%20%3Fprop%20p%3AP2302%20[pq%3AP5314%20%3Fconstraint]%20.%0A}%0A";
+	    $query = "SELECT (STRAFTER(STR(?prop), 'P') AS ?id) (CONCAT('Q', STRAFTER(STR(?constraint), 'Q')) AS ?constraints) WHERE {  ?prop wikibase:propertyType ?propertyType . ?prop p:P2302 [pq:P5314 ?constraint] .}";
+	    $query = urlencode($query);
 	    
 	    $rows = $sparql->query($query);
 	    
@@ -1269,18 +1268,22 @@ END;
 	        
 	        unset($constaint);
 	    } else {
-	        
-	        foreach ($constraints as &$constaint) {
-	            preg_match_all("!{$constaint['rdf']}P(\d+).*?>(\d+)</triples>!s", $rdfdata, $matches, PREG_SET_ORDER);
+	        foreach ($rdfdata as $row) {
+	            $pvalue = $row['p']['value'];
+	            $count = (int)$row['count']['value'];
 	            
-	            foreach ($matches as $match) {
-	                $propid = (int)$match[1];
-	                if (! isset($constaint['counts'][$propid])) $constaint['counts'][$propid] = 0;
-	                $constaint['counts'][$propid] += $match[2];
-	            }
+    	        foreach ($constraints as &$constaint) {
+    	            
+    	            if (preg_match("!^{$constaint['rdf']}P(\d+)$!", $pvalue, $matches)) {
+    	                $propid = (int)$matches[1];
+    	                if (! isset($constaint['counts'][$propid])) $constaint['counts'][$propid] = 0;
+    	                $constaint['counts'][$propid] += $count;
+    	                break;
+    	            }
+    	        }
+    	        
+    	        unset($constaint);
 	        }
-	        
-	        unset($constaint);
 	    }
         
         $asof_date = getdate();
@@ -1303,7 +1306,7 @@ END;
         // Body
         $typeref = '<ref>Datatype key: CM = CommonsMedia, EI = ExternalId, ES = EntitySchema, GC = GlobeCoordinate, GS = GeoShape, M = Math, MN = MusicalNotation, MT = Monolingualtext, Q = Quantity, S = String, T = Time, TD = TabularData, U = Url, WF = WikibaseForm, WI = WikibaseItem, WL = WikibaseLexeme, WP = WikibaseProperty, WS = WikibaseSense</ref>';
         $wikitext = "{{Languages|en=Wikidata:Database reports/List of properties/all}}\n";
-        $wikitext .= "{| class=\"wikitable sortable\"\n|-\n! ID\n! {{I18n|label}}\n! {{I18n|description}}\n! {{I18n|datatype}}$typeref\n! data-sort-type=\"number\" | Counts<ref>Count type key: M = Main value, Q = Qualifier, R = Reference, N = Novalue</ref>\n";
+        $wikitext .= "{| class=\"wikitable sortable\"\n|-\n! ID\n! {{I18n|label}}\n! {{I18n|description}}\n! {{I18n|datatype}}$typeref\n! data-sort-type=\"number\" | Counts<ref>Count type key: M = Main value, Q = Qualifier, R = Reference</ref>\n";
         
         foreach ($props as $prop) {
             $propid = $prop['id'];
@@ -1320,7 +1323,7 @@ END;
             $counts = [];
             
             foreach ($constraints as $qid => $constraint) {
-                if (($qid == $NOVALUE || isset($prop['constraints'][$qid])) && isset($constraint['counts'][$propid]) ) {
+                if (isset($prop['constraints'][$qid]) && isset($constraint['counts'][$propid]) ) {
                     if ($constraint['counts'][$propid] != 0) $counts[$constraint['abbrev']] = $constraint['counts'][$propid];
                 }
             }
@@ -1365,11 +1368,23 @@ END;
 	 */
 	function _retrievePropertyCounts()
 	{
-	    $rdfdata = Curl::getUrlContents('https://query-main.wikidata.org/sparql');
+	    $query = 'SELECT ?p (COUNT(?p) AS ?count) { ?s ?p ?o. [] wikibase:claim | wikibase:qualifier | wikibase:reference ?p } GROUP BY ?p';
+	    $query = urlencode($query);
+	    
+	    $rdfdata = Curl::getUrlContents('https://query-next.wikidata.org/sparql?query=' . $query);
 	    if ($rdfdata === false || Curl::$lastResponseCode != 200) return false;
-	    $rdfdata2 = Curl::getUrlContents('https://query-scholarly.wikidata.org/sparql');
+	    $rdfdata = json_decode($rdfdata, true);
+	    $rdfdata = $rdfdata['results']['bindings'];
+	    
+	    $query = 'SELECT ?p (COUNT(?p) AS ?count) { ?s ?p ?o } GROUP BY ?p'; // wikibase:claim | wikibase:qualifier | wikibase:reference don't work
+	    $query = urlencode($query);
+	    
+	    $rdfdata2 = Curl::getUrlContents('https://query-scholarly-next.wikidata.org/sparql?query=' . $query);
 	    if ($rdfdata2 === false || Curl::$lastResponseCode != 200) return false;
-	    return $rdfdata . $rdfdata2;
+	    $rdfdata2 = json_decode($rdfdata2, true);
+	    $rdfdata2 = $rdfdata2['results']['bindings'];
+	    
+	    return array_merge($rdfdata, $rdfdata2);
 	}
 	
 	/**

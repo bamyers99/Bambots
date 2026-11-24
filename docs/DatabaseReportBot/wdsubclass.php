@@ -44,10 +44,14 @@ $hndl = fopen('php://stdin', 'r');
 while (! feof($hndl)) {
 	if (++$count % 1000000 == 0) echo "Processed $count\n";
 	$buffer = fgets($hndl);
+	$buffer = trim($buffer);
+	
 	if (empty($buffer)) continue;
-	$buffer = substr($buffer, 30); // /mediawiki/page/revision/text=
+	if ($buffer[0] != '<') continue;
+	
+	$buffer = new SimpleXMLElement($buffer);
 
-	$data = json_decode($buffer, true);
+	$data = json_decode($buffer[0], true);
 	if (! isset($data['id'])) continue;
 	$qid = $data['id'];
 	if (empty($qid)) continue;

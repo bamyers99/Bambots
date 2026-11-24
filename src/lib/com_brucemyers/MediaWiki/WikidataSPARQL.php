@@ -35,7 +35,7 @@ class WikidataSPARQL extends MediaWiki
     {
         $this->http = new http;
         $this->http->quiet = true;
-        $this->url = 'https://query.wikidata.org/sparql?format=json&query=';
+        $this->url = 'https://query-next.wikidata.org/sparql?query=';
     }
 
     /**
