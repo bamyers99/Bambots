@@ -318,17 +318,19 @@ if ($rdfdata === false) {
         }
     }
 } else {
-    preg_match_all("!http://www.wikidata.org/prop/P(\d+).*?>(\d+)</triples>!s", $rdfdata, $matches, PREG_SET_ORDER);
-    
-    foreach ($matches as $match) {
-        $propid = $match[1];
+    foreach ($rdfdata as $row) {
+        $pvalue = $row['p']['value'];
+        $count = (int)$row['count']['value'];
         
-        if (isset($propmeta[$propid])) {
-            if (! isset($propmeta[$propid]['uc'])) $propmeta[$propid]['uc'] = 0;
-            $propmeta[$propid]['uc'] += $match[2];
+        if (preg_match("!^http://www.wikidata.org/prop/P(\d+)$!", $pvalue, $matches)) {
+            $propid = (int)$matches[1];
+            
+            if (isset($propmeta[$propid])) {
+                if (! isset($propmeta[$propid]['uc'])) $propmeta[$propid]['uc'] = 0;
+                $propmeta[$propid]['uc'] += $count;
+            }
         }
-    }
-    
+    }    
 }
 
 $hndl = fopen('navelgazerpropmeta.tsv', 'w');
@@ -346,30 +348,39 @@ exit;
 function _retrievePropertyCounts()
 {
     $ch = curl_init();
+    $query = 'SELECT ?p (COUNT(?p) AS ?count) { ?s ?p ?o. [] wikibase:claim | wikibase:qualifier | wikibase:reference ?p } GROUP BY ?p';
+    $query = urlencode($query);
     
     curl_setopt($ch, CURLOPT_HEADER, 0);
     curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_USERAGENT, 'WMFLabs tools.bambots');
-    curl_setopt($ch, CURLOPT_URL, 'https://query-main.wikidata.org/sparql');
+    curl_setopt($ch, CURLOPT_URL, 'https://query-next.wikidata.org/sparql?query=' . $query);
     
     $rdfdata = curl_exec($ch);
     
     $responseCode = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     
     if ($rdfdata === false || $responseCode != 200) return false;
+    $rdfdata = json_decode($rdfdata, true);
+    $rdfdata = $rdfdata['results']['bindings'];
+    
+    $query = 'SELECT ?p (COUNT(?p) AS ?count) { ?s ?p ?o } GROUP BY ?p'; // wikibase:claim | wikibase:qualifier | wikibase:reference don't work
+    $query = urlencode($query);
     
     curl_setopt($ch, CURLOPT_HEADER, 0);
     curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_USERAGENT, 'WMFLabs tools.bambots');
-    curl_setopt($ch, CURLOPT_URL, 'https://query-scholarly.wikidata.org/sparql');
+    curl_setopt($ch, CURLOPT_URL, 'https://query-scholarly-next.wikidata.org/sparql?query=' . $query);
     
     $rdfdata2 = curl_exec($ch);
     
     $responseCode = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     
     if ($rdfdata2 === false || $responseCode != 200) return false;
+    $rdfdata2 = json_decode($rdfdata2, true);
+    $rdfdata2 = $rdfdata2['results']['bindings'];
     
-    return $rdfdata . $rdfdata2;
+    return array_merge($rdfdata, $rdfdata2);
 }

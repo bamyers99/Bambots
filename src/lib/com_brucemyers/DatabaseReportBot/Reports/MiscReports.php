@@ -1509,17 +1509,19 @@ EOT;
                 }
             }
 	    } else {
-	        preg_match_all("!http://www.wikidata.org/prop/P(\d+).*?>(\d+)</triples>!s", $rdfdata, $matches, PREG_SET_ORDER);
-	        
-	        foreach ($matches as $match) {
-	            $propid = $match[1];
+	        foreach ($rdfdata as $row) {
+	            $pvalue = $row['p']['value'];
+	            $count = (int)$row['count']['value'];
 	            
-	            if (isset($props[$propid])) {
-	                if (! isset($props[$propid]['usecnt'])) $props[$propid]['usecnt'] = 0;
-	                $props[$propid]['usecnt'] += $match[2];
+	            if (preg_match("!^http://www.wikidata.org/prop/P(\d+)$!", $pvalue, $matches)) {
+	                $propid = (int)$matches[1];
+	                
+	                if (isset($props[$propid])) {
+	                    if (! isset($props[$propid]['usecnt'])) $props[$propid]['usecnt'] = 0;
+	                    $props[$propid]['usecnt'] += $count;
+	                }
 	            }
 	        }
-	        
 	    }
         
         // Get use dates
