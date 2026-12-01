@@ -413,7 +413,8 @@ class WikidataGadgetUsage
         foreach ($gadgets as $gadget => $data) {
             if ($host != 'all' && $host != $data['host']) continue;
             
-            $description = $data['description'];
+            $description = '';
+            if (isset($data['description'])) $description = $data['description'];
             $location = $data['location'];
             
             $numusers = $data['numusers'];
