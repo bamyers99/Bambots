@@ -290,9 +290,9 @@ function display_data()
 				case 'VIAF':
 					$definition = 'Virtual International Authority File';
 					$idurl = 'https://viaf.org/viaf/$1/';
-					$searchtype = 'names';
-					if ($is_person == 'Y') $searchtype = 'personalNames+all';
-					$searchurl= "https://viaf.org/en/viaf/search?field=local.$searchtype&index=VIAF&searchTerms=$1";
+					$searchtype = 'cql.any+all';
+					if ($is_person == 'Y') $searchtype = 'local.personalNames+all';
+					$searchurl= "https://viaf.org/en/viaf/search?field=$searchtype&index=VIAF&searchTerms=$1";
 					break;
 
 				case 'ISNI':
