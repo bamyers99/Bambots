@@ -179,8 +179,10 @@ class DatabaseReportBot
 					    $output .= "|";
 					    
 					    if ($column !== '') {
-					        $firstchar = $column[0];
-					        if (in_array($firstchar, $table_syntax)) $output .= " ";
+					        if (is_string($column)) {
+					           $firstchar = $column[0];
+					           if (in_array($firstchar, $table_syntax)) $output .= " ";
+					        }
 					        
 					        if ($colnum == 0 && $linktemplate !== false) $output .= "{{{$linktemplate}|1=$column}}";
 					        else $output .= $column;

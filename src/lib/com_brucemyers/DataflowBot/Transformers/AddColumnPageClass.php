@@ -205,8 +205,9 @@ class AddColumnPageClass extends AddColumn
 
 		$escapednames = implode(',', $escapednames);
 
-		$sql = "SELECT page_title, cl_to FROM page, categorylinks " .
-			" WHERE page_namespace = $nsid AND page_title IN ($escapednames) AND page_id = cl_from";
+		$sql = "SELECT page_title, lt_title FROM page, categorylinks " .
+		  	" LEFT JOIN linktarget ON cl_target_id = lt_id AND lt_namespace = 14 " .
+		  	" WHERE page_namespace = $nsid AND page_title IN ($escapednames) AND page_id = cl_from";
 
 		$results = $dbh->query($sql);
 		$results->setFetchMode(PDO::FETCH_NUM);

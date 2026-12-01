@@ -56,7 +56,6 @@ class StubTypeSizes extends DatabaseReport
 			" WHERE CONVERT(cat_title USING utf8) LIKE '%stubs%' AND cat_title = page_title AND page_namespace = 14"; // CONVERT provides case insensitivity
 		$sth = $dbh_wiki->query($sql);
 		$sth->setFetchMode(PDO::FETCH_NUM);
-		$titles = array();
 
 		$groups = array('linktemplate' => false,
 				'groups' => array('Less than 30 stubs, no subcategories' => array(),

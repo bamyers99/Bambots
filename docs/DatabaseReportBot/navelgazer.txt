@@ -54,6 +54,15 @@ CREATE TABLE s51454__wikidata.`navelgazerpropmeta` (
   KEY `property_id` (`property_id`)
 ) ENGINE=Aria DEFAULT CHARSET=utf8mb4
 
+CREATE TABLE s51454__wikidata.`navelgazerhistory` (
+  `history_type` char(1) NOT NULL,
+  `id` varchar(10) NOT NULL,
+  `yearmonth` char(7) NOT NULL,
+  `user_count` int(11) NOT NULL,
+  `month_count` int(11) NOT NULL,
+  KEY `type_id` (`history_type`, `id`)
+) ENGINE=Aria DEFAULT CHARSET=utf8mb4
+
 sql tools
 TRUNCATE s51454__wikidata.navelgazer;
 LOAD DATA LOCAL INFILE '/data/project/bambots/navelgazer/navelgazer.tsv' INTO TABLE s51454__wikidata.navelgazer CHARACTER SET binary;

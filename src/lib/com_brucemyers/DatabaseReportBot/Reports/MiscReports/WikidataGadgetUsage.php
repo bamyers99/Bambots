@@ -110,7 +110,7 @@ class WikidataGadgetUsage
             $numusers = $match[2];
             $activeusers = $match[3];
             
-            if ($numusers == 'Default') {
+            if (str_starts_with($numusers, 'Default')) {
                 unset($gadgets[$gadget]);
                 continue;
             }
