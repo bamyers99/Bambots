@@ -158,13 +158,37 @@ while (! feof($hndl)) {
 	$username = $buffer[EVENT_USER_TEXT];
 	if ($buffer[EVENT_USER_IS_PERMANENT] != 'true') $username = ''; // anonymous edit
 	
-	if (! preg_match('!^/\\* ([^\n]+)!', $buffer[EVENT_COMMENT], $matches)) continue;
+	if (! preg_match('!^/\\* ([^\n]+)!', $buffer[EVENT_COMMENT], $matches)) {
+	    // Tool
+	    $tags = explode(',', $buffer[REVISION_TAGS]);
+	    
+	    $toolid = 0;
+	    
+	    foreach ($tags as $tag) {
+	        if (isset($tool_list[$tag])) {
+	            $toolid = $tool_list[$tag];
+	            break;
+	        }
+	    }
+	    
+	    if (! isset($tools[$username])) $tools[$username] = [];
+	    if (! isset($tools[$username][$toolid])) $tools[$username][$toolid] = 0; // grand total lower 32 bits, month total upper 32 bits
+	    
+	    $tools[$username][$toolid] += 1;
+	    
+	    if ($timestamp == $prevmonth) {
+	        $tools[$username][$toolid] += MONTHLY_INCREMENT;
+	    }
+	    
+	    continue;
+	}
 	
     if (++$count % 10000000 == 0) echo "Processed " . number_format($count) . "\n";
 	$comment = $matches[1];
 
 	foreach ($edittypes as $edittype => $typevalue) {
 	    if (preg_match($edittype, $comment)) {
+	        
 			if ($typevalue === 0) {
 			    if (! preg_match('!\\[\\[Property:P(\d+)!', $comment, $matches)){
 			        if (! preg_match('!^wbcreateclaim:1 \\*/ p(\d+)!', $comment, $matches)) break;
@@ -223,51 +247,30 @@ while (! feof($hndl)) {
 			    }
 			}
 			
-			// Tool
-			$tags = explode(',', $buffer[REVISION_TAGS]);
-			
-			$toolid = 0;
-			
-			foreach ($tags as $tag) {
-			    if (isset($tool_list[$tag])) {
-			        $toolid = $tool_list[$tag];
-			        break;
-			    }
-			}
-			
-			if (! isset($tools[$username])) $tools[$username] = [];
-			if (! isset($tools[$username][$toolid])) $tools[$username][$toolid] = 0; // grand total lower 32 bits, month total upper 32 bits
-			
-			$tools[$username][$toolid] += 1;
-			
-			if ($timestamp == $prevmonth) {
-			    $tools[$username][$toolid] += MONTHLY_INCREMENT;
-			}
-			
 			break;
-	    } else {
-	        // Tool
-	        $tags = explode(',', $buffer[REVISION_TAGS]);
-	        
-	        $toolid = 0;
-	        
-	        foreach ($tags as $tag) {
-	            if (isset($tool_list[$tag])) {
-	                $toolid = $tool_list[$tag];
-	                break;
-	            }
-	        }
-	        
-	        if (! isset($tools[$username])) $tools[$username] = [];
-	        if (! isset($tools[$username][$toolid])) $tools[$username][$toolid] = 0; // grand total lower 32 bits, month total upper 32 bits
-	        
-	        $tools[$username][$toolid] += 1;
-	        
-	        if ($timestamp == $prevmonth) {
-	            $tools[$username][$toolid] += MONTHLY_INCREMENT;
-	        }
 	    }
 	}
+	
+    // Tool
+    $tags = explode(',', $buffer[REVISION_TAGS]);
+    
+    $toolid = 0;
+    
+    foreach ($tags as $tag) {
+        if (isset($tool_list[$tag])) {
+            $toolid = $tool_list[$tag];
+            break;
+        }
+    }
+    
+    if (! isset($tools[$username])) $tools[$username] = [];
+    if (! isset($tools[$username][$toolid])) $tools[$username][$toolid] = 0; // grand total lower 32 bits, month total upper 32 bits
+    
+    $tools[$username][$toolid] += 1;
+    
+    if ($timestamp == $prevmonth) {
+        $tools[$username][$toolid] += MONTHLY_INCREMENT;
+    }
 }
 
 echo "Processed " . number_format($count) . "\n";

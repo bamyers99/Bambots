@@ -57,7 +57,7 @@ CREATE TABLE s51454__wikidata.`navelgazerpropmeta` (
 CREATE TABLE s51454__wikidata.`navelgazerhistory` (
   `history_type` char(1) NOT NULL,
   `id` varchar(10) NOT NULL,
-  `yearmonth` char(7) NOT NULL,
+  `year_month` char(4) NOT NULL,
   `user_count` int(11) NOT NULL,
   `month_count` int(11) NOT NULL,
   KEY `type_id` (`history_type`, `id`)
