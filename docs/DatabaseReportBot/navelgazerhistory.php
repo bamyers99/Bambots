@@ -249,12 +249,15 @@ echo "Processed " . number_format($count) . "\n";
 
 fclose($hndl);
 
+$curmonth = date('ym');
+
 $hndl = fopen('navelgazerhistory.tsv', 'w');
 
 foreach ($props as $key => $months) {
     $key = substr($key, 1);
     
     foreach ($months as $timestamp => $totals) {
+        if ($timestamp == $curmonth) continue;
         $usertotal = count($totals['u']);
         $monthtotal = $totals['c'];
         fwrite($hndl, "P\t$key\t$timestamp\t$usertotal\t$monthtotal\n");
@@ -263,6 +266,7 @@ foreach ($props as $key => $months) {
 
 foreach ($langs as $lang => $months) {
     foreach ($months as $timestamp => $totals) {
+        if ($timestamp == $curmonth) continue;
         $usertotal = count($totals['u']);
         $monthtotal = $totals['c'];
         fwrite($hndl, "L\t$lang\t$timestamp\t$usertotal\t$monthtotal\n");
@@ -271,6 +275,7 @@ foreach ($langs as $lang => $months) {
 
 foreach ($tools as $toolid => $months) {
     foreach ($months as $timestamp => $totals) {
+        if ($timestamp == $curmonth) continue;
         $usertotal = count($totals['u']);
         $monthtotal = $totals['c'];
         fwrite($hndl, "T\t$toolid\t$timestamp\t$usertotal\t$monthtotal\n");

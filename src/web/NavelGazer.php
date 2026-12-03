@@ -37,7 +37,60 @@ if (empty($_SERVER['HTTP_USER_AGENT']) || preg_match(BOT_REGEX, $_SERVER['HTTP_U
     http_response_code(404);
 }
 
-$params = array();
+$params = [];
+$edit_types = [
+    -1 => 'Label additions',
+    -2 => 'Description additions',
+    -3 => 'Alias additions',
+    -4 => 'Site link additions',
+    -5 => 'Merges',
+    -6 => 'Lexeme: form additions',
+    -7 => 'Lexeme: representation additions',
+    -8 => 'Lexeme: grammatical feature additions',
+    -9 => 'Lexeme: sense additions',
+    -10 => 'Lexeme: gloss additions',
+    -11 => 'Reference additions',
+    -12 => 'Qualifier additions',
+    -13 => 'Label changes',
+    -14 => 'Description changes',
+    -15 => 'Claim deletions',
+    -16 => 'Claim changes',
+    -17 => 'Undos',
+    -18 => 'Item/Property creations',
+    -19 => 'Item/Property changes',
+    -20 => 'Site link deletions',
+    -21 => 'Description deletions',
+    -22 => 'Alias deletions',
+    -23 => 'Restores',
+    -24 => 'Label deletions',
+    -25 => 'Site link changes',
+    -26 => 'Reference deletions',
+    -27 => 'Alias changes',
+    -28 => 'Reference changes',
+    -29 => 'Qualifier changes',
+    -30 => 'Lexeme: representation / grammatical feature changes',
+    -31 => 'Lexeme: form deletions',
+    -32 => 'Lexeme: representation changes',
+    -33 => 'Lexeme: representation deletions',
+    -34 => 'Lexeme: grammatical feature deletions',
+    -35 => 'Lexeme: sense deletions',
+    -36 => 'Lexeme: gloss changes',
+    -37 => 'Lexeme: gloss deletions',
+    -38 => 'Qualifier deletions',
+    -39 => 'Lexeme: creations',
+    -40 => 'Lexeme: merges',
+    -41 => 'Rank changes',
+    -42 => 'Schema: creations',
+    -43 => 'Schema: changes',
+    -44 => 'Schema: text changes',
+    -45 => 'Schema: label, description or alias changes',
+    -46 => 'Schema: label changes',
+    -47 => 'Schema: description changes',
+    -48 => 'Schema: alias changes',
+    -49 => 'Schema: undos',
+    -50 => 'Schema: restores'
+];
+
 
 $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 
@@ -55,6 +108,10 @@ switch ($action) {
 	case 'getPropMeta':
 	    getPropMeta();
 	    exit;
+	    
+	case 'history':
+	    history();
+	    exit;
 }
 
 $navels = get_navels();
@@ -67,59 +124,7 @@ display_form($navels);
  */
 function display_form($navels)
 {
-	global $params;
-	$edit_types = array(
-		-1 => 'Label additions',
-		-2 => 'Description additions',
-		-3 => 'Alias additions',
-		-4 => 'Site link additions',
-		-5 => 'Merges',
-	    -6 => 'Lexeme: form additions',
-	    -7 => 'Lexeme: representation additions',
-	    -8 => 'Lexeme: grammatical feature additions',
-	    -9 => 'Lexeme: sense additions',
-	    -10 => 'Lexeme: gloss additions',
-	    -11 => 'Reference additions',
-	    -12 => 'Qualifier additions',
-	    -13 => 'Label changes',
-	    -14 => 'Description changes',
-	    -15 => 'Claim deletions',
-	    -16 => 'Claim changes',
-	    -17 => 'Undos',
-	    -18 => 'Item/Property creations',
-	    -19 => 'Item/Property changes',
-	    -20 => 'Site link deletions',
-	    -21 => 'Description deletions',
-	    -22 => 'Alias deletions',
-	    -23 => 'Restores',
-	    -24 => 'Label deletions',
-	    -25 => 'Site link changes',
-	    -26 => 'Reference deletions',
-	    -27 => 'Alias changes',
-	    -28 => 'Reference changes',
-	    -29 => 'Qualifier changes',
-	    -30 => 'Lexeme: representation / grammatical feature changes',
-	    -31 => 'Lexeme: form deletions',
-	    -32 => 'Lexeme: representation changes',
-	    -33 => 'Lexeme: representation deletions',
-	    -34 => 'Lexeme: grammatical feature deletions',
-	    -35 => 'Lexeme: sense deletions',
-	    -36 => 'Lexeme: gloss changes',
-	    -37 => 'Lexeme: gloss deletions',
-	    -38 => 'Qualifier deletions',
-	    -39 => 'Lexeme: creations',
-	    -40 => 'Lexeme: merges',
-	    -41 => 'Rank changes',
-	    -42 => 'Schema: creations',
-	    -43 => 'Schema: changes',
-	    -44 => 'Schema: text changes',
-	    -45 => 'Schema: label, description or alias changes',
-	    -46 => 'Schema: label changes',
-	    -47 => 'Schema: description changes',
-	    -48 => 'Schema: alias changes',
-	    -49 => 'Schema: undos',
-	    -50 => 'Schema: restores'
-	);
+    global $params, $edit_types;
 
 	asort($edit_types);
 
@@ -355,7 +360,11 @@ function display_form($navels)
 		        });
 		    }
 		    
-		    echo "Total count: " . intl_num_format($grand_total) . " Last month: " . intl_num_format($navels['monthtotal']) . "<br />\n";
+		    $extra = "/NavelGazer.php?action=history&property=P" . urlencode($params['property']) . "&lang={$params['lang']}";
+		    
+		    echo "Total count: " . intl_num_format($grand_total) . " Last month: " . intl_num_format($navels['monthtotal']) . 
+		      "&nbsp;&nbsp;&nbsp;<a href='$extra'>History</a>\n<br />" .
+		      "<br />\n";
 		    
 		    echo "Total user count: " . intl_num_format($navels['total_user_cnt']) . " Users last month: " . intl_num_format($navels['month_user_cnt']) . "<br />\n";
 		    
@@ -418,7 +427,11 @@ function display_form($navels)
 		    
 		    echo "Note: Totals only include edits that use the standard comment format. ie. Added [en] label: some label<br />\n";
 		    
-		    echo "Total count: " . intl_num_format($navels['createtotal']) . " Last month: " . intl_num_format($navels['monthtotal']) . "<br />\n";
+		    $extra = "/NavelGazer.php?action=history&langadd=" . urlencode($params['langadd']) . "&lang={$params['lang']}";
+		    
+		    echo "Total count: " . intl_num_format($navels['createtotal']) . " Last month: " . intl_num_format($navels['monthtotal']) .
+		      "&nbsp;&nbsp;&nbsp;<a href='$extra'>History</a>\n<br />" .
+		      "<br />\n";
 		    
 		    echo "Total user count: " . intl_num_format($navels['total_user_cnt']) . " Users last month: " . intl_num_format($navels['month_user_cnt']) . "<br />\n";
 		    
@@ -464,7 +477,11 @@ function display_form($navels)
 	    if (! empty($navels['langdata'])) echo ' (' . htmlentities($navels['langdata']) . ')';
 	    echo "<br />\n";
 	    
-	    echo "Total count: " . intl_num_format($navels['createtotal']) . " Last month: " . intl_num_format($navels['monthtotal']) . "<br />\n";
+	    $extra = "/NavelGazer.php?action=history&toolid=" . urlencode($params['toolid']) . "&lang={$params['lang']}";
+	    
+	    echo "Total count: " . intl_num_format($navels['createtotal']) . " Last month: " . intl_num_format($navels['monthtotal']) .
+	       "&nbsp;&nbsp;&nbsp;<a href='$extra'>History</a>\n<br />" .
+	       "<br />\n";
 	    
 	    echo "Total user count: " . intl_num_format($navels['total_user_cnt']) . " Users last month: " . intl_num_format($navels['month_user_cnt']) . "<br />\n";
 	    
@@ -967,7 +984,7 @@ function getCSV()
 	header('Content-Type: text/csv');
 	header('Content-Disposition: attachment; filename="'.$filename.'";');
 
-	echo CSVString::format(array('Username', 'Total count', 'Last month'));
+	echo CSVString::format(['Username', 'Total count', 'Last month']);
 	echo "\n";
 
 	$sql = '(SELECT user_name, create_count, month_count ' .
@@ -1062,6 +1079,145 @@ function getPropMeta()
     while ($row = $sth->fetch(PDO::FETCH_NUM)) {
         echo "{$row[0]},{$row[1]},{$row[2]}\n";
     }
+}
+
+/**
+ * Display history
+ */
+function history()
+{
+    global $params, $edit_types;
+    get_params();
+    $wdwiki = new WikidataWiki();
+    $user = Config::get(CleanupWorklistBot::LABSDB_USERNAME);
+    $pass = Config::get(CleanupWorklistBot::LABSDB_PASSWORD);
+    $wiki_host = Config::get('CleanupWorklistBot.wiki_host'); // Used for testing
+    if (empty($wiki_host)) $wiki_host = "tools.db.svc.eqiad.wmflabs";
+    
+    try {
+        $dbh_wiki = new PDO("mysql:host=$wiki_host;dbname=s51454__wikidata;charset=utf8mb4", $user, $pass);
+    } catch (PDOException $e) {
+        Logger::log($e->getMessage());
+        throw new Exception('Connection error, see log for details');
+    }
+    $dbh_wiki->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    ?>
+    <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+    <html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+	    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	    <meta name="robots" content="noindex, nofollow" />
+	    <title>Wikidata Navel Gazer</title>
+    	<link rel='stylesheet' type='text/css' href='css/catwl.css' />
+	    <script type='text/javascript' src='js/jquery-2.1.1.min.js'></script>
+		<script type='text/javascript' src='js/jquery.tablesorter.min.js'></script>
+	</head>
+	<body>
+		<div style="display: table; margin: 0 auto;">
+		<h2><a href="/NavelGazer.php">Wikidata Navel Gazer</a><sup>[1]</sup></h2>
+		</div><div style="display: table; margin: 0 auto;">
+		<?php
+    
+    if (! empty($params['property'])) {
+        $params['property'] = (int)($params['property']);
+        
+        if ($params['property'] < 0) {
+            if (isset($edit_types[$params['property']])) $output = 'Action: ' . $edit_types[$params['property']];
+        } else {
+            $wdwiki->cacheDeletedProperties();
+            $items = $wdwiki->getItemsWithCache('Property:P' . $params['property']);
+            $property_label = '';
+            
+            if (! empty($items)) {
+                $property_label = $items[0]->getLabelDescription('label', $params['lang']);
+            }
+            
+            $url = "https://www.wikidata.org/wiki/Property:P" . $params['property'];
+            $term_text = htmlentities($property_label, ENT_COMPAT, 'UTF-8');
+            $output =  "Property: <a href='$url' class='external'>$term_text (P{$params['property']})</a>";
+        }
+        
+        echo "<h3>$output</h3>";
+        
+        $sql = "SELECT * FROM s51454__wikidata.navelgazerhistory WHERE history_type = 'P' AND `id` = '{$params['property']}' ORDER BY `year_month` DESC";
+        
+    } elseif (! empty($params['langadd'])) {
+        $sparql = <<<EOT
+SELECT ?item ?c
+{
+    ?item wdt:P424 "{$params['langadd']}" .
+    ?item wdt:P31/wdt:P279* wd:Q34770 .
+}
+EOT;
+        
+        $wdsparql = new WikidataSPARQL();
+        $result = $wdsparql->query(rawurlencode($sparql));
+        
+        $property_label = '';
+        
+        if (! empty($result)) {
+            $uri = $result[0]['item']['value'];
+            preg_match('!entity/(.+)!', $uri, $matches);
+            $qid = $matches[1];
+            $wdwiki = new WikidataWiki();
+            $items = $wdwiki->getItemsWithCache($qid);
+            
+            if (! empty($items)) {
+                $property_label = $items[0]->getLabelDescription('label', $params['lang']);
+            }
+        }
+        
+        $output = "<b>Label, description, alias, sitelink additions for '{$params['langadd']}'";
+        if (! empty($property_label)) $output .= ' (' . $property_label . ')';
+        $output .= "</b>";
+        
+        echo "<h3>$output</h3>";
+        
+        $langadd = $dbh_wiki->quote($params['langadd']);
+        
+        $sql = "SELECT * FROM s51454__wikidata.navelgazerhistory WHERE history_type = 'L' AND `id` = $langadd ORDER BY `year_month` DESC";
+        
+    } else { // Tool
+        if (empty($params['toolid'])) $params['toolid'] = 811;
+        else $params['toolid'] = (int)($params['toolid']);
+        $sql = "SELECT * FROM navelgazertagdef WHERE id = {$params['toolid']}";
+        $sth = $dbh_wiki->query($sql);
+        
+        if (! ($row = $sth->fetch(PDO::FETCH_NAMED))) return;
+        $property_label = $row['displayname'];
+        $langdata = $row['description'];
+        
+        $output = "<b>Tool usage for '$property_label'</b>";
+        if (! empty($langdata)) $output .= ' (' . htmlentities($langdata) . ')';
+        
+        echo "<h3>$output</h3>";
+        
+        $sql = "SELECT * FROM s51454__wikidata.navelgazerhistory WHERE history_type = 'T' AND `id` = '{$params['toolid']}' ORDER BY `year_month` DESC";
+    }
+    
+    echo '</div><div style="display: table; margin: 0 auto;">';
+    
+    $sth = $dbh_wiki->query($sql);
+    $sth->setFetchMode(PDO::FETCH_NAMED);
+    
+    echo "<table><thead><tr><th>Month</th><th>&nbsp;&nbsp;&nbsp;Edit count</th><th>&nbsp;&nbsp;&nbsp;User count</th></tr></thead><tbody>";
+    
+    while ($row = $sth->fetch()) {
+        $year_month = substr($row['year_month'], 0, 2) . '-' . substr($row['year_month'], 2, 2);
+        $edit_count = intl_num_format($row['month_count']);
+        $user_count = intl_num_format($row['user_count']);
+        
+        echo "<tr><td>20$year_month</td><td style='text-align:right'>$edit_count</td><td style='text-align:right'>$user_count</td></tr>";
+    }
+    
+    echo "</tbody></table>";
+    
+    ?>
+    </div><div style="display: table; margin: 0 auto;">
+    <br /><a href="navelgazerhistory.zip">Download all history data.</a> Data format: Type (P=Property, L=Language, T=Tool), ID (Property ID w/o the P, Language ID, Tool ID), Month (2 digit year 2 digit month), User count, Edit count 
+    <br /><div><sup>1</sup><a href='https://en.wiktionary.org/wiki/navel-gazing'>navel–gazing</a> (Wiktionary)</div>
+    <div>Data derived from <a href='https://wikitech.wikimedia.org/wiki/Data_Platform/Data_Lake/Edits/MediaWiki_history_dumps'>MediaWiki history dumps</a></div>
+    <div><a href="/privacy.html">Privacy Policy</a> <b>&bull;</b> Author: <a href="https://www.wikidata.org/wiki/User:Bamyers99">Bamyers99</a></div></div></body></html><?php
 }
 
 ?>

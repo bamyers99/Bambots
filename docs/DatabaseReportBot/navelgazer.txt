@@ -56,7 +56,7 @@ CREATE TABLE s51454__wikidata.`navelgazerpropmeta` (
 
 CREATE TABLE s51454__wikidata.`navelgazerhistory` (
   `history_type` char(1) NOT NULL,
-  `id` varchar(10) NOT NULL,
+  `id` varchar(20) NOT NULL,
   `year_month` char(4) NOT NULL,
   `user_count` int(11) NOT NULL,
   `month_count` int(11) NOT NULL,
@@ -79,6 +79,9 @@ LOAD DATA LOCAL INFILE '/data/project/bambots/navelgazer/changetags.tsv' INTO TA
 
 TRUNCATE s51454__wikidata.navelgazertag;
 LOAD DATA LOCAL INFILE '/data/project/bambots/navelgazer/navelgazertag.tsv' INTO TABLE s51454__wikidata.navelgazertag CHARACTER SET binary;
+
+TRUNCATE s51454__wikidata.navelgazerhistory;
+LOAD DATA LOCAL INFILE '/data/project/bambots/navelgazer/navelgazerhistory.tsv' INTO TABLE s51454__wikidata.navelgazerhistory CHARACTER SET binary;
 
 jsub -N DatabaseReportBot -wd /data/project/bambots/Bambots/src/cli -mem 512m php DatabaseReportBot.php MiscReports dumpChangeTags
 
