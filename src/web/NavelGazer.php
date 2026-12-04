@@ -88,7 +88,8 @@ $edit_types = [
     -47 => 'Schema: description changes',
     -48 => 'Schema: alias changes',
     -49 => 'Schema: undos',
-    -50 => 'Schema: restores'
+    -50 => 'Schema: restores',
+    -51 => 'Claim additions (multiple)'
 ];
 
 
